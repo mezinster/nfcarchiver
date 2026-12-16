@@ -16,7 +16,10 @@ Apple signs the ADP, and AltStore checks every file against `manifest.json`. Pub
 
 ## Releasing a new version
 
-1. Get the processed ADP through the AltStore PAL REST API (`GET https://api.altstore.io/adps/<id>`). Its download link expires, so unzip the ADP and keep the zip.
+1. Get the processed ADP:
+   - **ADP ID.** Apple makes a package for every approved version on its own. To find its ID, go to App Store Connect → Apps → NFC Archiver → **Distribution** tab → **History**. Next to the version, under **Alternative Distribution Package ID**, click **Copy**. This needs the Account Holder, Admin, App Manager or Marketing role. If the ID is missing, check that the app is still selected under Users and Access → Integrations → Marketplace → AltStore PAL.
+   - **Status.** `curl -sS https://api.altstore.io/adps/<id> | jq`. Once AltStore has processed the package, the response has a `downloadURL`. Until then, the `status` field says how far it has got. If Apple's notification never arrived, start the processing yourself with `curl -sS -X POST -H 'Content-Type: application/json' --data '{"adpID": "<id>"}' https://api.altstore.io/adps`, then poll the GET again.
+   - **Download.** `curl -fL -o NFCArchiver-ADP-<version>.zip "$(curl -sS https://api.altstore.io/adps/<id> | jq -r .downloadURL)"`. The link may expire, so keep the zip, and unzip a copy to publish from.
 2. In `source.json`, add a new entry at the **top** of `apps[0].versions` (AltStore treats the first entry as the latest):
    - `version` = the manifest's `shortVersionString`, `buildVersion` = its `bundleVersion`
    - `downloadURL` = `https://nfcarchiver.com/altstore/releases/<version>/manifest.json`
