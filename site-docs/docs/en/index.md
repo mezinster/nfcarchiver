@@ -14,6 +14,8 @@ NFC Archiver stores a file across several NFC tags and restores it later by scan
 
     [:octicons-arrow-right-24: Read the iPhone guide](iphone.md)
 
+    [:octicons-arrow-right-24: Get it on the App Store](https://apps.apple.com/app/id6831653857)
+
 -   :material-android: **Android**
 
     ---

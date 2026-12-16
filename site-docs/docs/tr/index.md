@@ -14,6 +14,8 @@ NFC Archiver, bir dosyayı birkaç NFC etiketine dağıtarak saklar ve etiketler
 
     [:octicons-arrow-right-24: iPhone rehberi](iphone.md)
 
+    [:octicons-arrow-right-24: App Store'dan indirin](https://apps.apple.com/app/id6831653857)
+
 -   :material-android: **Android**
 
     ---
