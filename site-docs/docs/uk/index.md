@@ -14,6 +14,8 @@ NFC Archiver зберігає файл на кількох NFC-мітках і �
 
     [:octicons-arrow-right-24: Посібник для iPhone](iphone.md)
 
+    [:octicons-arrow-right-24: Завантажити в App Store](https://apps.apple.com/app/id6831653857)
+
 -   :material-android: **Android**
 
     ---

@@ -10,6 +10,8 @@ Distributed data archive on NFC tags. A mobile application for Android and iOS t
 
 **User guide:** <https://nfcarchiver.com/docs/> · **Web app:** <https://nfcarchiver.com/app/>
 
+**Install:** [App Store](https://apps.apple.com/app/id6831653857) (iPhone) · [F-Droid](https://f-droid.org/packages/com.nfcarchiver.nfc_archiver/) (Android) · [AltStore PAL](https://nfcarchiver.com/docs/iphone/#altstore-pal) (iPhone, EU)
+
 ### Features
 
 - **File and text archiving** — splitting any file or a text message into parts for writing to NFC tags
@@ -250,6 +252,8 @@ coding assistant throughout.
 Распределённый архив данных на NFC-метках. Мобильное приложение для Android и iOS, позволяющее хранить файлы на множестве NFC-меток и восстанавливать их при наличии всех частей.
 
 **Руководство пользователя:** <https://nfcarchiver.com/docs/ru/> · **Веб-приложение:** <https://nfcarchiver.com/app/>
+
+**Установка:** [App Store](https://apps.apple.com/app/id6831653857) (iPhone) · [F-Droid](https://f-droid.org/packages/com.nfcarchiver.nfc_archiver/) (Android) · [AltStore PAL](https://nfcarchiver.com/docs/ru/iphone/#altstore-pal) (iPhone, ЕС)
 
 ### Возможности
 

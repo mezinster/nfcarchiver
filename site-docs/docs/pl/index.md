@@ -14,6 +14,8 @@ NFC Archiver zapisuje plik na kilku tagach NFC i później go odtwarza: tagi mo�
 
     [:octicons-arrow-right-24: Przewodnik dla iPhone'a](iphone.md)
 
+    [:octicons-arrow-right-24: Pobierz z App Store](https://apps.apple.com/app/id6831653857)
+
 -   :material-android: **Android**
 
     ---

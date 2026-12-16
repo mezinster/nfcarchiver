@@ -2,6 +2,10 @@
 
 Вбудований NFC iPhone записує і читає мітки **NTAG213, NTAG215 і NTAG216**. Для Mifare Classic потрібен [Chameleon Ultra](chameleon.md) (див. нижче).
 
+## Встановлення з App Store { #app-store }
+
+Встановіть [NFC Archiver з App Store](https://apps.apple.com/app/id6831653857). Потрібна iOS 15 або новіша.
+
 ## Встановлення з AltStore PAL (ЄС) { #altstore-pal }
 
 У Європейському Союзі NFC Archiver можна встановити також з [AltStore PAL](https://altstore.io) — альтернативного магазину застосунків:

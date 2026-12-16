@@ -14,6 +14,8 @@ NFC Archiver ინახავს ფაილს რამდენიმე N
 
     [:octicons-arrow-right-24: iPhone-ის სახელმძღვანელო](iphone.md)
 
+    [:octicons-arrow-right-24: ჩამოტვირთეთ App Store-დან](https://apps.apple.com/app/id6831653857)
+
 -   :material-android: **Android**
 
     ---

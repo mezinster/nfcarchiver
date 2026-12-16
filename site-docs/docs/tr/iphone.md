@@ -2,6 +2,10 @@
 
 iPhone'un kendi NFC'si **NTAG213, NTAG215 ve NTAG216** etiketlerine yazar ve onları okur. Mifare Classic için bir [Chameleon Ultra](chameleon.md) gerekir (aşağıya bakın).
 
+## App Store'dan yükleme { #app-store }
+
+[NFC Archiver'ı App Store'dan](https://apps.apple.com/app/id6831653857) yükleyin. iOS 15 veya üzeri gerekir.
+
 ## AltStore PAL'dan yükleme (AB) { #altstore-pal }
 
 Avrupa Birliği'nde NFC Archiver'ı alternatif bir uygulama mağazası olan [AltStore PAL](https://altstore.io) üzerinden de yükleyebilirsiniz:
