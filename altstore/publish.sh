@@ -34,19 +34,30 @@ jq -e --arg v "$VERSION" --arg b "$BUILD" --slurpfile m "$ADP/manifest.json" '
 ' "$HERE/source.json" >/dev/null \
   || { echo "source.json has no version $VERSION ($BUILD) matching the manifest" >&2; exit 1; }
 
-# 2. Every variant must match the manifest (single-chunk sha256 + size), and
-#    the variant folder must hold nothing else.
-want=$(jq -r '.variants | length' "$ADP/manifest.json")
-have=$(find "$ADP/variant" -type f | wc -l)
-[[ $want == "$have" ]] || { echo "manifest lists $want variants, folder has $have" >&2; exit 1; }
+# 2. Every variant, and every delta (a patch from an earlier version, present
+#    from the second release on), must match the manifest (single-chunk sha256
+#    + size), and each folder must hold nothing else.
+for kind in variant delta; do
+  want=$(jq -r --arg k "${kind}s" '.[$k] // [] | length' "$ADP/manifest.json")
+  have=0  # a first release has no delta/ folder
+  if [[ -d $ADP/$kind ]]; then have=$(find "$ADP/$kind" -type f | wc -l); fi
+  [[ $want == "$have" ]] || { echo "manifest lists $want ${kind}s, folder has $have" >&2; exit 1; }
+done
 while IFS=$'\t' read -r path size digest chunks; do
   [[ $chunks == 1 ]] || { echo "$path: $chunks chunks, expected 1" >&2; exit 1; }
   [[ $(stat -c%s "$ADP/$path") == "$size" ]] || { echo "$path: size mismatch" >&2; exit 1; }
   [[ $(sha256sum "$ADP/$path" | cut -d' ' -f1) == "$digest" ]] || { echo "$path: sha256 mismatch" >&2; exit 1; }
-done < <(jq -r '.variants[] | [.assetPath, .variantDetails.compressedSize,
-  .variantDetails.hashes[0].encryptedChunkDigests[0],
-  (.variantDetails.hashes[0].encryptedChunkDigests | length)] | @tsv' "$ADP/manifest.json")
-echo "ADP $VERSION ($BUILD): $want variants match the manifest"
+done < <(jq -r '(.variants[] | [.assetPath, .variantDetails]), ((.deltas // [])[] | [.assetPath, .deltaDetails])
+  | [.[0], .[1].compressedSize, .[1].hashes[0].encryptedChunkDigests[0],
+     (.[1].hashes[0].encryptedChunkDigests | length)] | @tsv' "$ADP/manifest.json")
+# A delta is useless unless the variant it patches to is in this package.
+jq -e '[(.deltas // [])[].targetVariantAssetPath] - [.variants[].assetPath] | length == 0' \
+  "$ADP/manifest.json" >/dev/null || { echo "a delta targets a variant not in the package" >&2; exit 1; }
+# Nothing outside the manifest, the signature and those two folders.
+extra=$(cd "$ADP" && find . -type f ! -path './variant/*' ! -path './delta/*' ! -name manifest.json ! -name signature)
+[[ -z $extra ]] || { echo "unexpected files in the ADP: $extra" >&2; exit 1; }
+echo "ADP $VERSION ($BUILD): $(jq '.variants | length' "$ADP/manifest.json") variants and" \
+  "$(jq '.deltas // [] | length' "$ADP/manifest.json") deltas match the manifest"
 
 # Local checksums of everything that goes out, relative to the ADP root.
 SUMS=$(mktemp); trap 'rm -f "$SUMS"' EXIT
@@ -78,8 +89,9 @@ IMMUTABLE='public, max-age=31536000, immutable'
 if [[ $MODE != --source-only ]]; then
   put "$ADP/manifest.json" "$PREFIX/manifest.json" application/json "$IMMUTABLE"
   put "$ADP/signature" "$PREFIX/signature" application/octet-stream "$IMMUTABLE"
-  for f in "$ADP"/variant/*; do
-    put "$f" "$PREFIX/variant/$(basename "$f")" application/octet-stream "$IMMUTABLE"
+  for f in "$ADP"/variant/* "$ADP"/delta/*; do
+    [[ -f $f ]] || continue  # no delta/ folder in a first release
+    put "$f" "$PREFIX/${f#"$ADP"/}" application/octet-stream "$IMMUTABLE"
   done
 fi
 

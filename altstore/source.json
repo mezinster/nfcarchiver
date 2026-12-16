@@ -52,6 +52,15 @@
       ],
       "versions": [
         {
+          "version": "1.3.0",
+          "buildVersion": "22",
+          "date": "2026-12-14T22:30:48Z",
+          "localizedDescription": "Photo archiving, share into the app\n- New: Choose photo and an Optimise photo screen that shrinks a photo to fit the number of tags you pick (location and camera data removed)\n- New: share a photo or file from other apps into NFC Archiver\n- New: diagnostics log in About\n- New: a warning when a file needs more than 65,535 tags\n- Fixed: plain MIFARE Ultralight (too small for an archive) is no longer offered\n- Fixed: very large photos could run out of memory",
+          "downloadURL": "https://nfcarchiver.com/altstore/releases/1.3.0/manifest.json",
+          "size": 9060989,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.2.1",
           "buildVersion": "21",
           "date": "2026-11-19T22:22:25Z",

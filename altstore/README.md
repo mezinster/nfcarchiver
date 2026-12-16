@@ -5,12 +5,12 @@ NFC Archiver is distributed in the EU through [AltStore PAL](https://altstore.io
 | URL | What |
 |---|---|
 | `https://nfcarchiver.com/altstore/source.json` | The source users add in AltStore PAL (Sources → +) |
-| `https://nfcarchiver.com/altstore/releases/<version>/` | The ADP, unzipped: `manifest.json`, `signature`, `variant/<id>.ipa` |
+| `https://nfcarchiver.com/altstore/releases/<version>/` | The ADP, unzipped: `manifest.json`, `signature`, `variant/<id>.ipa`, and from 1.3.0 on `delta/<id>.ipa` |
 | `https://nfcarchiver.com/altstore/icon.png`, `header.png`, `screenshots/` | Listing images from the App Store asset set (`header.png` is the 3:2 search-results creative scaled to 1500×1000) |
 
 ## The package is never touched
 
-Apple signs the ADP, and AltStore checks every file against `manifest.json`. Publish the files **byte for byte**. Don't reformat `manifest.json`, don't rename anything, don't re-zip or re-sign anything. The variants are FairPlay-encrypted, so they can't be unzipped. `publish.sh` checks each one against the SHA-256 and size in the manifest before uploading.
+Apple signs the ADP, and AltStore checks every file against `manifest.json`. Publish the files **byte for byte**. Don't reformat `manifest.json`, don't rename anything, don't re-zip or re-sign anything. The variants are FairPlay-encrypted, so they can't be unzipped. From the second release on, the ADP also has a `delta/` folder: small patches that update an installed earlier version (1.3.0's update 1.2.1). The manifest lists them under `deltas`, and AltStore downloads them from the paths given there, so they must be published too. `publish.sh` checks every variant and delta against the SHA-256 and size in the manifest before uploading.
 
 `signature` has no file extension. The site's CloudFront function normally treats an extension-less path as a folder and redirects it. `/altstore/` is exempt from that rule (`FILE_ONLY_PREFIXES` in the terraform repo's `websites/functions/directory-index.js`). Without the exemption, AltStore gets a 302 instead of the signature.
 
