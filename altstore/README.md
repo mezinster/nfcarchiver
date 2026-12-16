@@ -5,18 +5,21 @@ NFC Archiver is distributed in the EU through [AltStore PAL](https://altstore.io
 | URL | What |
 |---|---|
 | `https://nfcarchiver.com/altstore/source.json` | The source users add in AltStore PAL (Sources → +) |
-| `https://nfcarchiver.com/altstore/releases/<version>/` | The ADP, unzipped: `manifest.json`, `signature`, `variant/<id>.ipa` |
+| `https://nfcarchiver.com/altstore/releases/<version>/` | The ADP, unzipped: `manifest.json`, `signature`, `variant/<id>.ipa`, and from 1.3.0 on `delta/<id>.ipa` |
 | `https://nfcarchiver.com/altstore/icon.png`, `header.png`, `screenshots/` | Listing images from the App Store asset set (`header.png` is the 3:2 search-results creative scaled to 1500×1000) |
 
 ## The package is never touched
 
-Apple signs the ADP, and AltStore checks every file against `manifest.json`. Publish the files **byte for byte**. Don't reformat `manifest.json`, don't rename anything, don't re-zip or re-sign anything. The variants are FairPlay-encrypted, so they can't be unzipped. `publish.sh` checks each one against the SHA-256 and size in the manifest before uploading.
+Apple signs the ADP, and AltStore checks every file against `manifest.json`. Publish the files **byte for byte**. Don't reformat `manifest.json`, don't rename anything, don't re-zip or re-sign anything. The variants are FairPlay-encrypted, so they can't be unzipped. From the second release on, the ADP also has a `delta/` folder: small patches that update an installed earlier version (1.3.0's update 1.2.1). The manifest lists them under `deltas`, and AltStore downloads them from the paths given there, so they must be published too. `publish.sh` checks every variant and delta against the SHA-256 and size in the manifest before uploading.
 
 `signature` has no file extension. The site's CloudFront function normally treats an extension-less path as a folder and redirects it. `/altstore/` is exempt from that rule (`FILE_ONLY_PREFIXES` in the terraform repo's `websites/functions/directory-index.js`). Without the exemption, AltStore gets a 302 instead of the signature.
 
 ## Releasing a new version
 
-1. Get the processed ADP through the AltStore PAL REST API (`GET https://api.altstore.io/adps/<id>`). Its download link expires, so unzip the ADP and keep the zip.
+1. Get the processed ADP:
+   - **ADP ID.** Apple makes a package for every approved version on its own. To find its ID, go to App Store Connect → Apps → NFC Archiver → **Distribution** tab → **History**. Next to the version, under **Alternative Distribution Package ID**, click **Copy**. This needs the Account Holder, Admin, App Manager or Marketing role. If the ID is missing, check that the app is still selected under Users and Access → Integrations → Marketplace → AltStore PAL.
+   - **Status.** `curl -sS https://api.altstore.io/adps/<id> | jq`. Once AltStore has processed the package, the response has a `downloadURL`. Until then, the `status` field says how far it has got. If Apple's notification never arrived, start the processing yourself with `curl -sS -X POST -H 'Content-Type: application/json' --data '{"adpID": "<id>"}' https://api.altstore.io/adps`, then poll the GET again.
+   - **Download.** `curl -fL -o NFCArchiver-ADP-<version>.zip "$(curl -sS https://api.altstore.io/adps/<id> | jq -r .downloadURL)"`. The link may expire, so keep the zip, and unzip a copy to publish from.
 2. In `source.json`, add a new entry at the **top** of `apps[0].versions` (AltStore treats the first entry as the latest):
    - `version` = the manifest's `shortVersionString`, `buildVersion` = its `bundleVersion`
    - `downloadURL` = `https://nfcarchiver.com/altstore/releases/<version>/manifest.json`
